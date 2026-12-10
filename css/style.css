@@ -1,1 +1,593 @@
+/* ==========================================================================
+   TaskFlow — Refined CSS Interface
+   ========================================================================== */
 
+/* ---------- 1. Global reset & CSS variables ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    /* Colour palette */
+    --color-sidebar-bg: #1c2541;
+    --color-sidebar-hover: #2a3659;
+    --color-sidebar-active: #2f6fed;
+    --color-sidebar-text: #e6ebf5;
+    --color-sidebar-text-muted: #a3aec4;
+
+    --color-bg: #f4f6fa;
+    --color-surface: #ffffff;
+    --color-surface-alt: #f8fafc;
+
+    --color-text: #1f2a44;
+    --color-text-muted: #5b6780;
+    --color-text-inverse: #ffffff;
+
+    --color-accent: #2f6fed;
+    --color-accent-hover: #2459c4;
+    --color-accent-soft: #e8effd;
+
+    --color-border: #e0e5ee;
+    --color-border-strong: #c9d1e0;
+
+    --color-focus: #2f6fed;
+    --color-focus-ring: rgba(47, 111, 237, 0.35);
+
+    /* Spacing scale */
+    --space-xs: 0.25rem;
+    --space-sm: 0.5rem;
+    --space-md: 1rem;
+    --space-lg: 1.5rem;
+    --space-xl: 2rem;
+    --space-2xl: 3rem;
+
+    /* Radii */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    /* Shadows */
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.06),
+                   0 1px 3px rgba(16, 24, 40, 0.08);
+    --shadow-card-hover: 0 4px 12px rgba(16, 24, 40, 0.10);
+
+    /* Layout */
+    --sidebar-width: 248px;
+    --content-max-width: 1180px;
+    --content-gutter: clamp(1rem, 2.5vw, 2rem);
+
+    /* Typography */
+    --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                        Roboto, Helvetica, Arial, sans-serif;
+    --font-size-sm: 0.8125rem;
+    --font-size-base: 0.9375rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.25rem;
+    --font-size-xl: 1.75rem;
+    --font-size-2xl: 2rem;
+}
+
+/* ---------- 2. Body typography & background ---------- */
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    font-family: var(--font-family-base);
+    font-size: var(--font-size-base);
+    line-height: 1.55;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    /* Shell layout: sidebar + main */
+    display: flex;
+    align-items: stretch;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    line-height: 1.25;
+    font-weight: 650;
+    color: var(--color-text);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+button {
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+}
+
+input,
+select,
+button {
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+}
+
+/* Visible keyboard focus indicator (global) */
+:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- 3. Sidebar navigation ---------- */
+.sidebar {
+    background-color: var(--color-sidebar-bg);
+    color: var(--color-sidebar-text);
+    width: var(--sidebar-width);
+    flex: 0 0 var(--sidebar-width);
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-lg) var(--space-md);
+    gap: var(--space-xl);
+}
+
+.sidebar__brand {
+    padding: var(--space-xs) var(--space-sm);
+}
+
+.sidebar__app-name {
+    font-size: var(--font-size-lg);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--color-text-inverse);
+}
+
+.sidebar__nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.sidebar__nav-link {
+    display: block;
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-md);
+    color: var(--color-sidebar-text-muted);
+    font-weight: 500;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar__nav-link:hover {
+    background-color: var(--color-sidebar-hover);
+    color: var(--color-sidebar-text);
+}
+
+.sidebar__nav-link:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
+/* Active navigation state */
+.sidebar__nav-link[aria-current="page"] {
+    background-color: var(--color-sidebar-active);
+    color: var(--color-text-inverse);
+    font-weight: 600;
+}
+
+.sidebar__nav-link[aria-current="page"]:hover {
+    background-color: var(--color-accent-hover);
+}
+
+/* ---------- 4. Main content layout ---------- */
+.main-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    padding: var(--space-xl) var(--content-gutter);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+
+    /* Centre content within available workspace */
+    max-width: calc(var(--content-max-width) + (var(--content-gutter) * 2));
+    margin-inline: auto;
+}
+
+/* ---------- 5. Dashboard heading & intro ---------- */
+.dashboard__header {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.dashboard__heading {
+    font-size: var(--font-size-2xl);
+    letter-spacing: -0.01em;
+}
+
+.dashboard__intro {
+    font-size: var(--font-size-md);
+    color: var(--color-text-muted);
+    max-width: 62ch;
+}
+
+.dashboard__actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--space-md);
+    margin-bottom: 0;
+}
+
+/* ---------- 6. Buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: var(--font-size-base);
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease,
+                box-shadow 0.15s ease;
+}
+
+.btn--primary {
+    background-color: var(--color-accent);
+    color: var(--color-text-inverse);
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-card);
+}
+
+.btn--primary:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.btn--primary:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+.btn--secondary {
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+    border-color: var(--color-border-strong);
+    box-shadow: var(--shadow-card);
+}
+
+.btn--secondary:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-card-hover);
+}
+
+.btn--secondary:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+/* ---------- 7. Responsive overview cards ---------- */
+.overview-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-lg);
+}
+
+.overview-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    min-height: 104px;
+    justify-content: center;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.overview-card:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--color-border-strong);
+}
+
+.overview-card__title {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+}
+
+.overview-card__value {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.1;
+}
+
+/* ---------- 8. Projects section ---------- */
+.projects,
+.tasks,
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.section-heading {
+    font-size: var(--font-size-lg);
+    letter-spacing: -0.005em;
+}
+
+.projects__container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--space-lg);
+}
+
+/* Styles for dynamically generated project items */
+.projects__container > [role="listitem"] {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+}
+
+/* ---------- 9. Tasks section ---------- */
+.tasks__container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+/* Styles for dynamically generated task items */
+.tasks__container > [role="listitem"] {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+}
+
+/* ---------- 10. Search input & filter controls ---------- */
+.tasks__filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-md);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+}
+
+.filter-label {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-muted);
+}
+
+.filter-input,
+.filter-select {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.filter-input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.filter-input:hover,
+.filter-select:hover {
+    border-color: var(--color-accent);
+}
+
+.filter-input:focus-visible,
+.filter-select:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 4px var(--color-focus-ring);
+}
+
+/* ---------- 11. Empty-state messages ---------- */
+.empty-state {
+    background-color: var(--color-surface-alt);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl) var(--space-lg);
+    text-align: center;
+    color: var(--color-text-muted);
+}
+
+.empty-state__message {
+    font-size: var(--font-size-base);
+    max-width: 48ch;
+    margin: 0 auto;
+}
+
+/* Respect the hidden attribute even if a class sets display */
+.empty-state[hidden] {
+    display: none;
+}
+
+/* ---------- 12. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- 13. Responsive layouts ---------- */
+
+/* Tablet: two-column cards, two-column filters */
+@media (max-width: 1024px) {
+    :root {
+        --content-gutter: 1.25rem;
+    }
+
+    .main-content {
+        padding: var(--space-lg) var(--content-gutter);
+        gap: var(--space-xl);
+    }
+
+    .overview-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-md);
+    }
+
+    .tasks__filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-md);
+        padding: var(--space-md);
+    }
+}
+
+/* Mobile: sidebar becomes a compact horizontal nav bar */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        flex: 0 0 auto;
+        min-height: 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+        padding: var(--space-md);
+    }
+
+    .sidebar__brand {
+        padding: 0;
+    }
+
+    .sidebar__nav {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .sidebar__nav-list {
+        flex-direction: row;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: var(--space-xs);
+    }
+
+    .sidebar__nav-link {
+        padding: var(--space-xs) var(--space-sm);
+        font-size: var(--font-size-sm);
+    }
+
+    .main-content {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+    }
+
+    .dashboard__heading {
+        font-size: var(--font-size-xl);
+    }
+
+    .overview-cards {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: var(--space-md);
+    }
+
+    .overview-card {
+        min-height: 88px;
+        padding: var(--space-md);
+    }
+
+    .projects__container {
+        grid-template-columns: 1fr;
+    }
+
+    .tasks__filters {
+        grid-template-columns: 1fr;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .section-header .btn {
+        width: 100%;
+    }
+
+    .dashboard__actions .btn {
+        width: 100%;
+    }
+}
+
+/* Very small screens */
+@media (max-width: 400px) {
+    .sidebar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sidebar__nav-list {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .sidebar__nav-link {
+        text-align: center;
+    }
+}
