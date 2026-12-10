@@ -1,1 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TaskFlow — personal task and project management for students, ICT professionals, freelancers, and individuals.">
+    <title>TaskFlow | Personal Task & Project Management</title>
+    <!-- Link to the external stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
 
+    <!-- ========== SIDEBAR NAVIGATION ========== -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+        <div class="sidebar__brand">
+            <span class="sidebar__app-name" aria-label="TaskFlow application name">TaskFlow</span>
+        </div>
+        <nav class="sidebar__nav" aria-label="Primary">
+            <ul class="sidebar__nav-list" role="list">
+                <li class="sidebar__nav-item">
+                    <a href="#dashboard" id="navDashboard" class="sidebar__nav-link" aria-current="page">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="sidebar__nav-item">
+                    <a href="#projects" id="navProjects" class="sidebar__nav-link">
+                        Projects
+                    </a>
+                </li>
+                <li class="sidebar__nav-item">
+                    <a href="#tasks" id="navMyTasks" class="sidebar__nav-link">
+                        My Tasks
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main id="mainContent" class="main-content">
+
+        <!-- ---------- DASHBOARD SECTION ---------- -->
+        <section id="dashboard" class="dashboard" aria-labelledby="dashboardHeading">
+            <header class="dashboard__header">
+                <h1 id="dashboardHeading" class="dashboard__heading">Dashboard</h1>
+                <p class="dashboard__intro">
+                    Welcome to TaskFlow — organise your projects, track your tasks, and stay productive.
+                </p>
+            </header>
+
+            <!-- Add Task button (dashboard-level) -->
+            <div class="dashboard__actions">
+                <button type="button" id="addTaskBtn" class="btn btn--primary" aria-label="Add a new task">
+                    + Add Task
+                </button>
+            </div>
+
+            <!-- Overview cards -->
+            <div class="overview-cards" role="group" aria-label="Task and project overview statistics">
+                <div class="overview-card" id="cardTotalProjects">
+                    <h2 class="overview-card__title">Total Projects</h2>
+                    <p class="overview-card__value" id="totalProjectsCount" aria-live="polite">0</p>
+                </div>
+                <div class="overview-card" id="cardTotalTasks">
+                    <h2 class="overview-card__title">Total Tasks</h2>
+                    <p class="overview-card__value" id="totalTasksCount" aria-live="polite">0</p>
+                </div>
+                <div class="overview-card" id="cardPendingTasks">
+                    <h2 class="overview-card__title">Pending Tasks</h2>
+                    <p class="overview-card__value" id="pendingTasksCount" aria-live="polite">0</p>
+                </div>
+                <div class="overview-card" id="cardCompletedTasks">
+                    <h2 class="overview-card__title">Completed Tasks</h2>
+                    <p class="overview-card__value" id="completedTasksCount" aria-live="polite">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ---------- PROJECTS SECTION ---------- -->
+        <section id="projects" class="projects" aria-labelledby="projectsHeading">
+            <header class="section-header">
+                <h2 id="projectsHeading" class="section-heading">Projects</h2>
+                <button type="button" id="addProjectBtn" class="btn btn--secondary" aria-label="Add a new project">
+                    + Add Project
+                </button>
+            </header>
+
+            <!-- Dynamic project container -->
+            <div id="projectsContainer" class="projects__container" role="list" aria-label="Project list">
+                <!-- Dynamic project cards/items will be rendered here by JavaScript -->
+            </div>
+
+            <!-- Empty state message -->
+            <div id="projectsEmptyState" class="empty-state" role="status" hidden>
+                <p class="empty-state__message">No projects yet. Click “Add Project” to create your first project.</p>
+            </div>
+        </section>
+
+        <!-- ---------- TASKS SECTION ---------- -->
+        <section id="tasks" class="tasks" aria-labelledby="tasksHeading">
+            <header class="section-header">
+                <h2 id="tasksHeading" class="section-heading">My Tasks</h2>
+            </header>
+
+            <!-- Filters and search -->
+            <div class="tasks__filters" role="group" aria-label="Task filtering options">
+                <!-- Search -->
+                <div class="filter-group">
+                    <label for="taskSearchInput" class="filter-label">Search tasks</label>
+                    <input type="search" id="taskSearchInput" class="filter-input" placeholder="Search by task name…" aria-label="Search tasks">
+                </div>
+
+                <!-- Project filter -->
+                <div class="filter-group">
+                    <label for="projectFilterSelect" class="filter-label">Project</label>
+                    <select id="projectFilterSelect" class="filter-select" aria-label="Filter tasks by project">
+                        <option value="all">All Projects</option>
+                        <!-- Options will be populated dynamically by JavaScript -->
+                    </select>
+                </div>
+
+                <!-- Status filter -->
+                <div class="filter-group">
+                    <label for="statusFilterSelect" class="filter-label">Status</label>
+                    <select id="statusFilterSelect" class="filter-select" aria-label="Filter tasks by status">
+                        <option value="all">All Statuses</option>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <!-- Priority filter -->
+                <div class="filter-group">
+                    <label for="priorityFilterSelect" class="filter-label">Priority</label>
+                    <select id="priorityFilterSelect" class="filter-select" aria-label="Filter tasks by priority">
+                        <option value="all">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic task container -->
+            <div id="tasksContainer" class="tasks__container" role="list" aria-label="Task list">
+                <!-- Dynamic task cards/items will be rendered here by JavaScript -->
+            </div>
+
+            <!-- Empty state message -->
+            <div id="tasksEmptyState" class="empty-state" role="status" hidden>
+                <p class="empty-state__message">No tasks found. Add a task or adjust your filters.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========== JAVASCRIPT LOADING (defer, correct order) ========== -->
+    <script src="js/storage.js" defer></script>
+    <script src="js/projects.js" defer></script>
+    <script src="js/tasks.js" defer></script>
+    <script src="js/app.js" defer></script>
+
+</body>
+</html>
