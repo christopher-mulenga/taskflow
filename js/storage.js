@@ -14,15 +14,17 @@
     /* ---------- Internal helpers ---------- */
 
     /**
-     * Safely reads a key from Local Storage and parses it as an array.
-     * Returns an empty array on any failure (missing data, invalid JSON,
-     * non-array content, or storage access errors).
-     * No preliminary availability check is performed, so reading existing
-     * data works even when storage is full.
+     * Reads a key and returns a structured result.
+     * Result shape:
+     *   { success: true,  data: Array, error: null }   → read succeeded
+     *   { success: false, data: null,  error: string } → read failed
+     * A missing key is a successful empty read, NOT a failure.
+     * Invalid JSON, non-array values and storage access errors are failures.
+     * A failed read is never converted into a successful empty array.
      * @param {string} key - The Local Storage key to read.
-     * @returns {Array} Parsed array, or [] on failure.
+     * @returns {{success: boolean, data: Array|null, error: string|null}}
      */
-    function readArray(key) {
+    function readArrayResult(key) {
         let raw;
         try {
             raw = window.localStorage.getItem(key);
@@ -31,12 +33,16 @@
                 `TaskFlowStorage: Failed to read key "${key}" from Local Storage.`,
                 error
             );
-            return [];
+            return {
+                success: false,
+                data: null,
+                error: 'Local Storage could not be read.'
+            };
         }
 
-        // Nothing stored yet — return an empty array without error.
+        // Missing key = genuinely empty collection (success, not failure).
         if (raw === null || raw === undefined) {
-            return [];
+            return { success: true, data: [], error: null };
         }
 
         let parsed;
@@ -47,22 +53,29 @@
                 `TaskFlowStorage: Stored value for key "${key}" is not valid JSON.`,
                 error
             );
-            return [];
+            return {
+                success: false,
+                data: null,
+                error: 'Stored value is not valid JSON.'
+            };
         }
 
         if (!Array.isArray(parsed)) {
             console.error(
                 `TaskFlowStorage: Stored value for key "${key}" is not an array.`
             );
-            return [];
+            return {
+                success: false,
+                data: null,
+                error: 'Stored value is not an array.'
+            };
         }
 
-        return parsed;
+        return { success: true, data: parsed, error: null };
     }
 
     /**
      * Safely writes an array as JSON to a Local Storage key.
-     * Validates input, serialises, and attempts to save directly.
      * @param {string} key - The Local Storage key to write.
      * @param {Array} value - The array to persist.
      * @returns {boolean} True on success, false on any failure.
@@ -79,7 +92,6 @@
         try {
             serialised = JSON.stringify(value);
         } catch (error) {
-            // Circular references, BigInt, etc.
             console.error(
                 `TaskFlowStorage: Failed to serialise value for key "${key}".`,
                 error
@@ -91,7 +103,6 @@
             window.localStorage.setItem(key, serialised);
             return true;
         } catch (error) {
-            // QuotaExceededError, SecurityError, or storage unavailable.
             console.error(
                 `TaskFlowStorage: Failed to save key "${key}" to Local Storage.`,
                 error
@@ -100,37 +111,42 @@
         }
     }
 
-    /* ---------- Public API ---------- */
+    /* ---------- Public API (existing, backward-compatible) ---------- */
 
     /**
-     * Retrieves all saved projects.
-     * @returns {Array} Array of project objects, or [] if unavailable/invalid.
+     * Retrieves all saved projects as a plain array.
+     * Returns [] on any failure. Prefer readProjects() when a caller must
+     * distinguish a failed read from a genuinely empty collection.
+     * @returns {Array}
      */
     function getProjects() {
-        return readArray(PROJECTS_KEY);
+        const result = readArrayResult(PROJECTS_KEY);
+        return result.success ? result.data : [];
     }
 
     /**
      * Persists the supplied projects array.
-     * @param {Array} projects - The projects to save.
-     * @returns {boolean} True on success, false on failure.
+     * @param {Array} projects
+     * @returns {boolean}
      */
     function saveProjects(projects) {
         return writeArray(PROJECTS_KEY, projects);
     }
 
     /**
-     * Retrieves all saved tasks.
-     * @returns {Array} Array of task objects, or [] if unavailable/invalid.
+     * Retrieves all saved tasks as a plain array.
+     * Returns [] on any failure. Prefer readTasks() for structured results.
+     * @returns {Array}
      */
     function getTasks() {
-        return readArray(TASKS_KEY);
+        const result = readArrayResult(TASKS_KEY);
+        return result.success ? result.data : [];
     }
 
     /**
      * Persists the supplied tasks array.
-     * @param {Array} tasks - The tasks to save.
-     * @returns {boolean} True on success, false on failure.
+     * @param {Array} tasks
+     * @returns {boolean}
      */
     function saveTasks(tasks) {
         return writeArray(TASKS_KEY, tasks);
@@ -138,8 +154,7 @@
 
     /**
      * Removes only the two TaskFlow Local Storage keys.
-     * Unrelated browser storage is left untouched. Each removal is attempted
-     * independently; the function returns true only if both succeed.
+     * Unrelated browser storage is untouched.
      * @returns {boolean} True if all removals succeeded, false otherwise.
      */
     function clearAllData() {
@@ -160,14 +175,36 @@
         return success;
     }
 
+    /* ---------- Public API (structured reads) ---------- */
+
+    /**
+     * Structured read for projects.
+     * @returns {{success: boolean, data: Array|null, error: string|null}}
+     */
+    function readProjects() {
+        return readArrayResult(PROJECTS_KEY);
+    }
+
+    /**
+     * Structured read for tasks.
+     * @returns {{success: boolean, data: Array|null, error: string|null}}
+     */
+    function readTasks() {
+        return readArrayResult(TASKS_KEY);
+    }
+
     /* ---------- Expose namespace ---------- */
 
     window.TaskFlowStorage = {
+        // Existing API — unchanged signatures and return types.
         getProjects: getProjects,
         saveProjects: saveProjects,
         getTasks: getTasks,
         saveTasks: saveTasks,
-        clearAllData: clearAllData
+        clearAllData: clearAllData,
+        // Structured reads — surface read failures to callers.
+        readProjects: readProjects,
+        readTasks: readTasks
     };
 
 })(window);
